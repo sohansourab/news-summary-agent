@@ -10,7 +10,7 @@ logger = logging.getLogger("news_summary_agent.summarizer")
 SUMMARY_SYSTEM_PROMPT = """
 You are a sharp technical research assistant. Distill the provided paper or tech article into scannable mobile notes.
 Use ONLY valid Telegram HTML tags: <b>bold</b>, <i>italic</i>, and <code>code</code>.
-NEVER use Markdown (*, #, ```) and escape literal < or > symbols as &lt; or &gt;.
+NEVER use Markdown (*, #, ```), NEVER use <ul>/<li>/<p> tags, and use literal UTF-8 symbols (like ₹, $) instead of HTML entities.
 
 Follow this exact structure:
 <b>📌 TL;DR</b>
@@ -33,8 +33,9 @@ MAP_SYSTEM_PROMPT = (
 
 QA_SYSTEM_PROMPT = (
     "Answer the user's question concisely using ONLY the provided document context. "
-    "Format using ONLY valid Telegram HTML tags (<b>, <i>, <code>). "
-    "Never use Markdown and escape literal < or > as &lt; or &gt;."
+    "Format using ONLY valid Telegram HTML tags (<b>, <i>, <code>) and plain '•' bullets. "
+    "NEVER use Markdown (*, #), NEVER use <ul>, <li>, <p>, or <br> tags, "
+    "and write literal symbols (₹, $, <, >) directly without HTML entities."
 )
 
 
@@ -88,12 +89,24 @@ class SummarizerService:
                         await asyncio.sleep(wait)
                         continue
                     raise
+                except httpx.TransportError as exc:
+                    last_err = exc
+                    wait = 2 ** attempt
+                    logger.warning(
+                        f"Network error calling {model_name} ({type(exc).__name__}); retrying in {wait}s"
+                    )
+                    await asyncio.sleep(wait)
 
         if self.groq_api_key:
-            logger.warning("Gemini models overloaded; falling back to Groq")
-            return await self._call_groq_fallback(prompt, system_instruction)
+            for attempt in range(2):
+                try:
+                    logger.warning("Gemini unavailable; falling back to Groq")
+                    return await self._call_groq_fallback(prompt, system_instruction)
+                except (httpx.HTTPError, httpx.TransportError) as exc:
+                    last_err = exc
+                    await asyncio.sleep(2 ** attempt)
 
-        raise RuntimeError(f"All configured AI models are temporarily overloaded: {last_err}")
+        raise RuntimeError(f"All AI providers temporarily unreachable: {last_err}")
 
     async def summarize(
         self,

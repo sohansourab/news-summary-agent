@@ -13,3 +13,9 @@ def test_chunk_message_splits_cleanly_at_newlines():
     text = "Line 1\nLine 2\nLine 3\nLine 4"
     chunks = chunk_message(text, limit=14)
     assert chunks == ["Line 1\nLine 2", "Line 3\nLine 4"]
+
+
+def test_sanitize_converts_html_lists_and_unescapes_entities():
+    raw = "<ul><li>Telangana seeks &lt;code&gt;&#8377;30,000 crore&lt;/code&gt;</li></ul>"
+    clean = sanitize_telegram_html(raw)
+    assert clean == "• Telangana seeks <code>₹30,000 crore</code>"
