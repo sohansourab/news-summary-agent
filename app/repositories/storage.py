@@ -65,8 +65,19 @@ class StorageRepository:
                 """,
                 (user_id, today),
             )
-            remaining = self.daily_limit - (current + 1)
-            return True, remaining
+            return True, self.daily_limit - (current + 1)
+
+    def _get_remaining_sync(self, user_id: int) -> int:
+        if self.admin_id and user_id == self.admin_id:
+            return 9999
+        today = date.today().isoformat()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT count FROM usage WHERE user_id = ? AND day = ?",
+                (user_id, today),
+            ).fetchone()
+            used = row[0] if row else 0
+            return max(0, self.daily_limit - used)
 
     def _save_context_sync(self, user_id: int, source_title: str, text: str) -> None:
         now = datetime.now(timezone.utc).isoformat()
@@ -91,6 +102,10 @@ class StorageRepository:
             ).fetchone()
             return (row[0], row[1]) if row else None
 
+    def _clear_context_sync(self, user_id: int) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM user_context WHERE user_id = ?", (user_id,))
+
     async def init_db(self) -> None:
         logger.info(f"Initializing SQLite database at {self.db_path}")
         await asyncio.to_thread(self._init_db_sync)
@@ -98,8 +113,14 @@ class StorageRepository:
     async def check_and_increment_quota(self, user_id: int) -> tuple[bool, int]:
         return await asyncio.to_thread(self._check_and_increment_sync, user_id)
 
+    async def get_remaining_quota(self, user_id: int) -> int:
+        return await asyncio.to_thread(self._get_remaining_sync, user_id)
+
     async def save_user_doc(self, user_id: int, source_title: str, text: str) -> None:
         await asyncio.to_thread(self._save_context_sync, user_id, source_title, text)
 
     async def get_user_doc(self, user_id: int) -> tuple[str, str] | None:
         return await asyncio.to_thread(self._get_context_sync, user_id)
+
+    async def clear_user_doc(self, user_id: int) -> None:
+        await asyncio.to_thread(self._clear_context_sync, user_id)
