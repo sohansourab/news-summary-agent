@@ -31,6 +31,7 @@ flowchart LR
 
 ## Project Structure
 
+
 ```text
 news-summary-agent/
 ├── app/
@@ -53,6 +54,12 @@ news-summary-agent/
 ├── docker-compose.yml
 └── requirements.txt
 ```
+
+
+
+## System Architecture
+
+![System Architecture](https://github.com/sohansourab/news-summary-agent/blob/main/News%20%26%20Research%20Summary%20Agent.png)
 
 ## Local Setup & Testing
 
