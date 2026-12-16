@@ -43,7 +43,7 @@ class SummarizerService:
     def __init__(self) -> None:
         settings = get_settings()
         self.client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        self.model_chain = [settings.GEMINI_MODEL, "gemini-2.5-flash-lite"]
+        self.model_chain = [settings.GEMINI_MODEL, "gemini-3.5-flash-lite"]
         self.groq_api_key = settings.GROQ_API_KEY
         self.groq_model = settings.GROQ_MODEL
 
@@ -81,7 +81,7 @@ class SummarizerService:
                     return (response.text or "").strip()
                 except errors.APIError as exc:
                     last_err = exc
-                    if exc.code in (429, 500, 502, 503, 504):
+                    if exc.code in (404, 429, 500, 502, 503, 504):
                         wait = 2 ** attempt
                         logger.warning(
                             f"Gemini {model_name} returned {exc.code} (attempt {attempt + 1}); retrying in {wait}s"

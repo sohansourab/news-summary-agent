@@ -277,7 +277,13 @@ class BotHandlers:
             logger.info(f"Summarized URL '{url}' for user={user_id} | remaining={remaining}")
         except Exception as exc:
             logger.exception(f"URL processing error for user={user_id}")
-            await status_msg.edit_text(f"Error processing URL: {exc}")
+            await status_msg.edit_text(
+                f"<b>Could not read that link:</b> {exc}\n\n"
+                "<b>What to send instead:</b>\n"
+                "• Upload the <b>.pdf file</b> directly using the paperclip icon (up to 20 MB)\n"
+                "• Paste a public article URL or direct <code>arxiv.org/pdf/...</code> link",
+                parse_mode=ParseMode.HTML,
+            )
 
     async def handle_followup(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if not update.message or not update.message.text or not update.effective_user:
