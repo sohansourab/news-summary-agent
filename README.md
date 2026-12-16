@@ -2,6 +2,25 @@
 
 An asynchronous Telegram bot that distills research PDFs and web articles into structured, mobile-friendly notes using FastAPI, PyMuPDF, Trafilatura, and Gemini.
 
+> [!TIP]
+> **Try the Bot Live on Telegram — [@elonisalienbot](https://t.me/elonisalienbot)**
+>
+> 1. **Start the Session:** Tap **Start** or send `/start` to initialize your session and check your daily quota.
+> 2. **Summarize a PDF or Article:**
+>    * **PDF Papers & Reports:** Upload any text-based PDF (up to **20 MB**). Add a caption like `tech bites only` or `focus on methodology` to filter the summary.
+>    * **Web Articles:** Paste any `https://` news or blog URL directly into the chat.
+> 3. **Switch Detail Levels with One Tap:** Use the inline buttons below every summary:
+>    * `⚡ 3-Bullet TL;DR` — Condenses the active document into three crisp takeaways.
+>    * `🔬 Deep Dive` — Generates a technical breakdown covering architecture, metrics, and limitations.
+>    * `💡 Takeaways` — Extracts five practical engineering or real-world lessons.
+>    * `❓ Smart Q&A` — Suggests three key questions with concise answers.
+> 4. **Ask Custom Follow-Up Questions:** Reply with any plain-text question (e.g., *"What dataset was used for evaluation?"*) to query your currently cached document.
+
+
+
+
+
+
 ## Architecture & Request Flow
 
 ```mermaid
